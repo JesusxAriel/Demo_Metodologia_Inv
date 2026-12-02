@@ -15,6 +15,7 @@ public class ResultadosModel(ApplicationDbContext context) : PageModel
     public IReadOnlyList<EscenarioSimulacion> Escenarios { get; private set; } = [];
     public EscenarioSimulacion? Escenario { get; private set; }
     public ComparativaSimulacion? Comparativa { get; private set; }
+    public DateOnly? FechaDemandaReferencia { get; private set; }
 
     /// <summary>Minutos de atención requeridos entre la capacidad de las ventanillas.</summary>
     public double CargaSobreCapacidad { get; private set; }
@@ -45,9 +46,10 @@ public class ResultadosModel(ApplicationDbContext context) : PageModel
             .ToListAsync();
 
         var puntos = await context.PuntosAtencion
-            .AsNoTracking()
-            .OrderBy(item => item.Id)
-            .Take(Escenario.PuntosActivos)
+    .AsNoTracking()
+    .Where(item => item.Estado == "Activa")
+    .OrderBy(item => item.Id)
+    .Take(Escenario.PuntosActivos)
             .Select(item => new { item.Id, item.Nombre })
             .ToListAsync();
 
@@ -66,9 +68,29 @@ public class ResultadosModel(ApplicationDbContext context) : PageModel
                     .ToHashSet()))
             .ToList();
 
-        var registros = await context.RegistrosDemanda
+        FechaDemandaReferencia = await context.RegistrosDemanda
+    .AsNoTracking()
+    .OrderByDescending(item => item.Fecha)
+    .Select(item => (DateOnly?)item.Fecha)
+    .FirstOrDefaultAsync();
+
+        var consultaDemanda = context.RegistrosDemanda
             .AsNoTracking()
-            .Select(item => new { item.FranjaHoraria, item.TramiteId, item.CantidadUsuarios })
+            .AsQueryable();
+
+        if (FechaDemandaReferencia.HasValue)
+        {
+            consultaDemanda = consultaDemanda.Where(item =>
+                item.Fecha == FechaDemandaReferencia.Value);
+        }
+
+        var registros = await consultaDemanda
+            .Select(item => new
+            {
+                item.FranjaHoraria,
+                item.TramiteId,
+                item.CantidadUsuarios
+            })
             .ToListAsync();
 
         var demandaPorHora = registros

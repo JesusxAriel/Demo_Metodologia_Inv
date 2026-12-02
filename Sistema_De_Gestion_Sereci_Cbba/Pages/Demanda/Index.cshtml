@@ -606,21 +606,4 @@
             });
         </script>
     }
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-
-                const modalElement =
-                    document.getElementById('modalDemanda');
-
-                if (modalElement) {
-                    const modal =
-                        new bootstrap.Modal(modalElement);
-
-                    modal.show();
-                }
-            });
-        </script>
-    }
 }

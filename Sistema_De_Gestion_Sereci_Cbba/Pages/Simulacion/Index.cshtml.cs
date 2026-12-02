@@ -68,7 +68,10 @@ public class SimulacionModel(ApplicationDbContext context) : PageModel
         Mensaje = $"El escenario «{escenario.Nombre}» se registró correctamente " +
                   $"(#{escenario.Id}) con el método " +
                   $"{(escenario.MetodoAsignacion == MetodoDinamica ? "asignación dinámica" : "distribución convencional")}.";
-        return RedirectToPage();
+        return RedirectToPage(
+    "/Resultados/Index",
+    new { escenario = escenario.Id }
+);
     }
 
     public static string FormatearDuracion(TimeOnly inicio, TimeOnly fin)
@@ -90,8 +93,8 @@ public class SimulacionModel(ApplicationDbContext context) : PageModel
     private async Task CargarDatosAsync()
     {
         PuntosRegistrados = await context.PuntosAtencion
-            .AsNoTracking()
-            .CountAsync();
+    .AsNoTracking()
+    .CountAsync(punto => punto.Estado == "Activa");
     }
 
     private void ValidarFormulario()

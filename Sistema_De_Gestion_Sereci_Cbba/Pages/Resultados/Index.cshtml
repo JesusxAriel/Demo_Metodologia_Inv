@@ -78,9 +78,19 @@
         };
 
         string[] tramos = ["Hasta 5 min", "6 a 15 min", "16 a 30 min", "Más de 30 min"];
-        var maxMinutos = Math.Max(1, Math.Max(
-        conv.Ventanillas.Max(item => item.MinutosOcupada),
-        din.Ventanillas.Max(item => item.MinutosOcupada)));
+        var maxMinutos = Math.Max(
+    1,
+    Math.Max(
+        conv.Ventanillas
+            .Select(x => x.MinutosOcupada)
+            .DefaultIfEmpty(0)
+            .Max(),
+        din.Ventanillas
+            .Select(x => x.MinutosOcupada)
+            .DefaultIfEmpty(0)
+            .Max()
+    )
+);
         var maxHora = Math.Max(1, Math.Max(
         conv.PorHora.Count == 0 ? 0 : conv.PorHora.Max(item => item.EsperaPromedioMinutos),
         din.PorHora.Count == 0 ? 0 : din.PorHora.Max(item => item.EsperaPromedioMinutos)));

@@ -26,3 +26,6 @@ obj/
 .vs/
 *.user
 *.suo
+
+# Resultados locales del experimento
+/Experimentos/salida/
